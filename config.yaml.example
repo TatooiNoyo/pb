@@ -1,5 +1,14 @@
+# All config options can be set via environment variables with PB_ prefix
+# e.g. PB_MONGO, PB_MONGO_DATABASE, PB_VARNISH_BASE, PB_CDN_PREFIX, PB_DEFAULT_NAMESPACE
+# Environment variables override values in this file.
+
 #DEBUG: true
 
+# MongoDB connection - can be a connection string or dict:
+# MONGO: 'mongodb://user:pass@host:27017'
+# MONGO:
+#   host: localhost
+#   port: 27017
 MONGO:
   host: localhost
   port: 27017
@@ -9,3 +18,5 @@ MONGO_DATABASE: pb
 #VARNISH_BASE: 'http://[::1]:8080/'
 
 #CDN_PREFIX: '//d34zelngniy2d8.cloudfront.net'
+
+#DEFAULT_NAMESPACE: 'pb.example.com'
