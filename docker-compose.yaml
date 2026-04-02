@@ -4,19 +4,24 @@ services:
       context: .
     ports:
       - "10002:10002"
-    volumes:
-      - .:/pb
     environment:
       - "LISTEN_ADDRESS=::"
       - "LISTEN_PORT=10002"
-      - "CDN_PREFIX="
-      - "MONGO=mongodb://root:example@mongo:27017"
+      - "PB_CDN_PREFIX="
+      - "PB_MONGO=mongodb://root:example@mongo:27017"
+      - "PB_MONGO_DATABASE=pb"
     depends_on:
       mongo:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:10002/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
 
   mongo:
-    image: docker.1ms.run/mongo:8.0-rc
+    image: mongo:8.0
     ports:
       - "27017:27017"
     volumes:
@@ -24,7 +29,12 @@ services:
     environment:
       MONGO_INITDB_ROOT_USERNAME: root
       MONGO_INITDB_ROOT_PASSWORD: example
-      GLIBC_TUNABLES: glibc.pthread.rseq=1
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
 
 volumes:
   mongodb_data:
