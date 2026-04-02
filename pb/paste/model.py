@@ -54,18 +54,18 @@ def _get(content):
 def insert(stream, **kwargs):
     kwargs.update(**_put(stream))
     d = dict(_id=uuid4().hex, date=datetime.utcnow(), **transform(kwargs))
-    get_db().pastes.insert(d)
+    get_db().pastes.insert_one(d)
     return d
 
 
 def put(stream, mimetype=None, headers={}, **kwargs):
     args = _put(stream)
     args.update(mimetype=mimetype, headers=headers)
-    return get_db().pastes.update(transform(kwargs), {"$set": transform(args)})
+    return get_db().pastes.update_one(transform(kwargs), {"$set": transform(args)})
 
 
 def delete(**kwargs):
-    return get_db().pastes.remove(transform(kwargs))
+    return get_db().pastes.delete_many(transform(kwargs))
 
 
 def get_digest(stream=None, content=None):
