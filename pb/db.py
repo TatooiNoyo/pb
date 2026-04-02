@@ -17,7 +17,7 @@ from pymongo import MongoClient
 def get_db():
     con = getattr(g, 'con', None)
     if con is None:
-        kwargs = current_app.config.get('MONGO', {'host': 'mongodb', 'port': 27017})
+        kwargs = current_app.config.get('MONGO', {'host': 'localhost', 'port': 27017})
         g.con = con = MongoClient(**kwargs)
         g.db = con[current_app.config.get('MONGO_DATABASE', 'pb')]
     return g.db
