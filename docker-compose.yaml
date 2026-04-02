@@ -9,36 +9,28 @@ services:
   #   environment:
   #     - "LISTEN_ADDRESS=::"
   #     - "LISTEN_PORT=10002"
-  #     - "CDN_PREFIX=//d34zelngniy2d8.cloudfront.net"
-  #   depends_on:
-  #     mongodb:
-  #       condition: service_healthy
-  # pb:
-  #   image: docker.1ms.run/ptpb/pb:latest
-  #   ports:
-  #     - "8080:8080"
-  #   environment:
   #     - "CDN_PREFIX="
-  # depends_on:
-  #   mongo:
-  #     condition: service_healthy
-
+  #   depends_on:
+  #     mongo:
+  #       condition: service_healthy
+  #
   mongo:
-    image: docker.1ms.run/mongo:4.4.30
+    # image: docker.1ms.run/mongo:4.4.30
+    image: docker.1ms.run/mongo:8.0-rc
     ports:
       - "27017:27017"
-    # volumes:
-    #   - mongodb_data:/data/db
-    # ulimits:
-    #   nofile:
-    #     soft: 64000
-    #     hard: 64000
-    # healthcheck:
-    #   test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
-    #   interval: 10s
-    #   timeout: 5s
-    #   retries: 5
-    #   start_period: 10s
+    volumes:
+      - mongodb_data:/data/db
+    ulimits:
+      nofile:
+        soft: 64000
+        hard: 64000
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
 
 volumes:
   mongodb_data:

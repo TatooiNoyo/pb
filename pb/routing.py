@@ -1,10 +1,14 @@
 from flask.ctx import RequestContext as BaseRequestContext
 from werkzeug import routing
-from werkzeug._compat import to_unicode
 from werkzeug.exceptions import HTTPException
 from werkzeug.routing import MapAdapter as BaseMapAdapter
-from werkzeug.routing import (MethodNotAllowed, NotFound, RequestAliasRedirect,
-                              RequestRedirect, RequestSlash)
+from werkzeug.routing import (
+    MethodNotAllowed,
+    NotFound,
+    RequestAliasRedirect,
+    RequestRedirect,
+    RequestSlash,
+)
 from werkzeug.routing import Rule as BaseRule
 from werkzeug.urls import url_quote
 
@@ -22,7 +26,7 @@ class Rule(BaseRule):
         if not self.namespace_only:
             return super().match(path)
 
-        default = config.get('DEFAULT_NAMESPACE')
+        default = config.get("DEFAULT_NAMESPACE")
         host = get_host_name(request)
 
         if default and host != default:
@@ -35,9 +39,9 @@ class Rule(BaseRule):
 class RequestContext(BaseRequestContext):
     def match_request(self):
         try:
-            url_rule, self.request.view_args = \
-                self.url_adapter.match(return_rule=True,
-                                       request=self.request)
+            url_rule, self.request.view_args = self.url_adapter.match(
+                return_rule=True, request=self.request
+            )
             self.request.url_rule = url_rule
         except HTTPException as e:
             self.request.routing_exception = e
@@ -45,20 +49,30 @@ class RequestContext(BaseRequestContext):
 
 # welp, time to write my own framework
 class MapAdapter(BaseMapAdapter):
-    def match(self, path_info=None, method=None, return_rule=False,
-              query_args=None, request=None):
+    def match(
+        self,
+        path_info=None,
+        method=None,
+        return_rule=False,
+        query_args=None,
+        request=None,
+    ):
         self.map.update()
         if path_info is None:
             path_info = self.path_info
         else:
-            path_info = to_unicode(path_info, self.map.charset)
+            path_info = (
+                path_info.decode(self.map.charset)
+                if isinstance(path_info, bytes)
+                else path_info
+            )
         if query_args is None:
             query_args = self.query_args
         method = (method or self.default_method).upper()
 
-        path = u'%s|%s' % (
+        path = "%s|%s" % (
             self.map.host_matching and self.server_name or self.subdomain,
-            path_info and '/%s' % path_info.lstrip('/')
+            path_info and "/%s" % path_info.lstrip("/"),
         )
 
         have_match_for = set()
@@ -66,12 +80,18 @@ class MapAdapter(BaseMapAdapter):
             try:
                 rv = rule.match(path, request)
             except RequestSlash:
-                raise RequestRedirect(self.make_redirect_url(
-                    url_quote(path_info, self.map.charset,
-                              safe='/:|+') + '/', query_args))
+                raise RequestRedirect(
+                    self.make_redirect_url(
+                        url_quote(path_info, self.map.charset, safe="/:|+") + "/",
+                        query_args,
+                    )
+                )
             except RequestAliasRedirect as e:
-                raise RequestRedirect(self.make_alias_redirect_url(
-                    path, rule.endpoint, e.matched_values, method, query_args))
+                raise RequestRedirect(
+                    self.make_alias_redirect_url(
+                        path, rule.endpoint, e.matched_values, method, query_args
+                    )
+                )
             if rv is None:
                 continue
             if rule.methods is not None and method not in rule.methods:
@@ -79,8 +99,7 @@ class MapAdapter(BaseMapAdapter):
                 continue
 
             if self.map.redirect_defaults:
-                redirect_url = self.get_default_redirect(rule, method, rv,
-                                                         query_args)
+                redirect_url = self.get_default_redirect(rule, method, rv, query_args)
                 if redirect_url is not None:
                     raise RequestRedirect(redirect_url)
 
